@@ -1,104 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UDSM Navigator — Smart Campus Guide</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexora · UDSM Navigator</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#09264a;--blue:#1767f2;--sky:#eaf2ff;--ink:#12213a;--muted:#64748b;--green:#0e9f6e}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#f4f7fb}
-header{background:linear-gradient(110deg,#09264a,#124b91);color:white;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:#fff;color:#164b8d;display:grid;place-items:center;font-size:21px;font-weight:800}.brand h1{font-size:19px;margin:0}.brand p{margin:4px 0 0;font-size:12px;color:#d2e4ff}.headerRight{font-size:13px;color:#d8e7ff}
-main{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 74px);gap:14px;padding:14px}.sidebar{display:flex;flex-direction:column;gap:12px}.panel{background:white;border:1px solid #e3eaf3;border-radius:18px;padding:17px;box-shadow:0 5px 20px #173c6910}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:800}.panel h2{font-size:18px;margin:7px 0}.panel p{font-size:13px;line-height:1.5;color:var(--muted)}
-input{width:100%;padding:13px;border:1px solid #dbe4f0;border-radius:12px;margin:6px 0;font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1767f21c}
-button{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;transition:.15s}button:hover{filter:brightness(.96);transform:translateY(-1px)}.primary{background:var(--blue);color:white;width:100%;margin-top:8px}.secondary{background:#eef4ff;color:#1756b6}.loc{display:flex;gap:8px}.loc button{white-space:nowrap}
-.destinations{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dest{border:1px solid #e2e9f3;background:#f8fbff;border-radius:12px;padding:11px;text-align:left;font-size:13px}.dest span{display:block;font-size:20px;margin-bottom:5px}
-.mapwrap{position:relative;min-height:550px;border-radius:20px;overflow:hidden;box-shadow:0 6px 25px #163c6b14;border:1px solid #e1eaf5}#map{height:100%;min-height:550px}.mapbadge{position:absolute;z-index:800;top:14px;left:14px;background:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 16px #142b4a20;font-size:13px;font-weight:700}.mapbadge small{display:block;font-weight:500;color:var(--muted);margin-top:3px}.routecard{position:absolute;z-index:800;right:14px;top:14px;width:min(340px,calc(100% - 28px));background:white;border-radius:17px;padding:16px;box-shadow:0 6px 25px #142b4a25;max-height:calc(100% - 28px);overflow:auto}.routecard h3{margin:0 0 5px;font-size:16px}.routecard .sub{color:var(--muted);font-size:12px}.step{border-top:1px solid #e9eef5;padding:12px 0;display:flex;gap:10px;align-items:flex-start;font-size:13px}.stepicon{width:30px;height:30px;border-radius:10px;background:#eaf2ff;display:grid;place-items:center;flex-shrink:0}.step b{display:block;margin-bottom:4px}.arrive{background:#eaf8f2;color:#087b53;padding:12px;border-radius:12px;font-size:13px;font-weight:700}.disclaimer{font-size:11px;color:#738198;margin-top:12px;line-height:1.5}.status{padding:9px 11px;border-radius:10px;background:#f2f7ff;color:#2359a4;font-size:12px;margin-top:10px}.hidden{display:none}
-@media(max-width:900px){main{grid-template-columns:1fr}.mapwrap{min-height:65vh}#map{min-height:65vh}.routecard{top:auto;bottom:14px}.headerRight{display:none}}
-</style>
-</head>
-<body>
-<header><div class="brand"><div class="logo">N</div><div><h1>UDSM Navigator</h1><p>Find · Navigate · Explore</p></div></div><div class="headerRight">University of Dar es Salaam · Smart Campus Guide</div></header>
-<main>
-<section class="sidebar">
-<div class="panel"><div class="eyebrow">Campus wayfinding</div><h2>Where do you want to go?</h2><p>Start from your current position, then search for a campus destination.</p>
-<div class="loc"><input id="origin" value="" placeholder="Your location (or use GPS)"><button class="secondary" id="gps">◎ GPS</button></div>
-<input id="destination" placeholder="Search building, room, office…">
-<button class="primary" id="go">Find my route →</button>
-<div id="status" class="status">Demo destinations and map markers are illustrative—not surveyed UDSM data.</div>
-</div>
-<div class="panel"><div class="eyebrow">Explore campus</div><h2>Popular places</h2><div class="destinations">
-<button class="dest" data-dest="Library"><span>📚</span>Library</button>
-<button class="dest" data-dest="COET"><span>🏛️</span>COET</button>
-<button class="dest" data-dest="Student Centre"><span>🎓</span>Student Centre</button>
-<button class="dest" data-dest="Nkrumah Hall"><span>🏠</span>Nkrumah Hall</button>
-<button class="dest" data-dest="Cafeteria"><span>☕</span>Cafeteria</button>
-<button class="dest" data-dest="Clinic"><span>🩺</span>Clinic</button>
-</div></div>
-<div class="panel"><div class="eyebrow">Vision</div><h2>Visual navigation, not just dots.</h2><p>Planned next: verified campus photography, building entrance photos, floor plans, room-level indoor routes, and QR checkpoints.</p></div>
-</section>
-<section class="mapwrap"><div id="map"></div><div class="mapbadge">🗺️ Campus map<small>Zoom · rotate via map controls · explore</small></div>
-<div class="routecard" id="routecard"><h3>Route guidance</h3><div class="sub" id="routeSub">Choose a destination to preview a route.</div><div id="steps" style="margin-top:12px"></div><div id="arrival" class="hidden"></div></div>
-</section>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const center=[-6.7735,39.2395];
-// Approximate campus centre; demo destination coordinates intentionally illustrative.
-const places={
-"Library":{pos:[-6.7742,39.2397],desc:"Library"},
-"COET":{pos:[-6.7761,39.2411],desc:"College of Engineering and Technology (illustrative marker)"},
-"Student Centre":{pos:[-6.7727,39.2384],desc:"Student Centre"},
-"Nkrumah Hall":{pos:[-6.7714,39.2405],desc:"Nkrumah Hall"},
-"Cafeteria":{pos:[-6.7730,39.2402],desc:"Cafeteria"},
-"Clinic":{pos:[-6.7720,39.2379],desc:"Clinic"}
-};
-const map=L.map('map',{zoomControl:true}).setView(center,16);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
-let destinationMarkers={},routeLine=null,originMarker=null,destMarker=null;
-Object.entries(places).forEach(([name,p])=>{destinationMarkers[name]=L.marker(p.pos).addTo(map).bindPopup(`<b>${name}</b><br><small>Illustrative demo marker</small>`);});
-const status=document.getElementById('status'),steps=document.getElementById('steps'),routeSub=document.getElementById('routeSub'),arrival=document.getElementById('arrival');
-function setStatus(msg){status.textContent=msg}
-document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>{document.getElementById('destination').value=b.dataset.dest;findRoute()});
-document.getElementById('gps').onclick=()=>{
- if(!navigator.geolocation){setStatus("Geolocation is not available in this browser.");return}
- setStatus("Finding your GPS position…");
- navigator.geolocation.getCurrentPosition(pos=>{
- const p=[pos.coords.latitude,pos.coords.longitude];document.getElementById('origin').value=`GPS: ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`;
- if(originMarker)map.removeLayer(originMarker);originMarker=L.marker(p).addTo(map).bindPopup("Your current position").openPopup();map.setView(p,17);window.userOrigin=p;setStatus("GPS location acquired. Choose a destination.");
- },err=>setStatus("GPS unavailable or permission denied. You can use the demo origin or enable location permissions."),{enableHighAccuracy:true,timeout:12000});
-};
-async function findRoute(){
- const q=document.getElementById('destination').value.trim().toLowerCase();
- const match=Object.keys(places).find(n=>n.toLowerCase()===q)||Object.keys(places).find(n=>q&&n.toLowerCase().includes(q));
- if(!match){setStatus("Try one of the listed demo destinations (Library, COET, Student Centre, Nkrumah Hall, Cafeteria or Clinic).");return}
- const dest=places[match].pos;let origin=window.userOrigin||center;
- if(!window.userOrigin){setStatus("Demo route from approximate campus centre. Use GPS for your real starting point.");}
- if(originMarker)map.removeLayer(originMarker);if(destMarker)map.removeLayer(destMarker);
- originMarker=L.marker(origin).addTo(map).bindPopup("Start").openPopup();destMarker=L.marker(dest).addTo(map).bindPopup(match);
- if(routeLine)map.removeLayer(routeLine);
- steps.innerHTML='<div class="step"><div class="stepicon">⏳</div><div>Calculating route…</div></div>';arrival.classList.add('hidden');
- try{
-  const url=`https://router.project-osrm.org/route/v1/foot/${origin[1]},${origin[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson&steps=true`;
-  const r=await fetch(url);const data=await r.json();
-  if(data.routes&&data.routes[0]){
-   const route=data.routes[0];routeLine=L.geoJSON(route.geometry,{style:{color:'#1767f2',weight:6,opacity:.9}}).addTo(map);
-   map.fitBounds(routeLine.getBounds(),{padding:[50,50]});
-   const mins=Math.max(1,Math.round(route.duration/60)),metres=Math.round(route.distance);
-   routeSub.textContent=`${match} · ${metres} m · approx. ${mins} min`;
-   const instructions=(route.legs[0].steps||[]).slice(0,7).map(s=>`<div class="step"><div class="stepicon">➜</div><div><b>${s.name||"Campus path"}</b>${s.maneuver?.type||"Continue"} ${s.maneuver?.modifier||""} · ${Math.round(s.distance)} m</div></div>`).join("");
-   steps.innerHTML=instructions||'<div class="step">Follow the highlighted path.</div>';
-   arrival.innerHTML=`<div class="arrive">🏁 Route preview ends at ${match}. Destination marker is a demo point.</div>`;arrival.classList.remove('hidden');setStatus("Route preview loaded. Verify the campus marker and routing data before relying on it.");
-  }else throw new Error("No route");
- }catch(e){
-  routeLine=L.polyline([origin,dest],{color:'#1767f2',weight:5,dashArray:'8 8'}).addTo(map);map.fitBounds(routeLine.getBounds(),{padding:[50,50]});
-  routeSub.textContent=`${match} · approximate demo route`;
-  steps.innerHTML='<div class="step"><div class="stepicon">📍</div><div><b>Start</b>Use GPS or the demo starting point.</div></div><div class="step"><div class="stepicon">🧭</div><div><b>Follow blue line</b>This straight-line fallback is not a verified pedestrian route.</div></div>';
-  arrival.innerHTML=`<div class="arrive">🏁 Destination marker: ${match} (illustrative)</div>`;arrival.classList.remove('hidden');setStatus("Routing service unavailable. Displaying an illustrative line—not walking instructions.");
- }
-}
-document.getElementById('go').onclick=findRoute;
-document.getElementById('destination').addEventListener('keydown',e=>{if(e.key==='Enter')findRoute()});
-</script>
-</body></html>
+:root{--ink:#12253d;--muted:#718096;--blue:#2764ff;--mint:#00c897;--paper:#f3f7fb;--white:#fff;--line:#e4ebf3;--night:#0c1c32}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}header{height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line);position:relative;z-index:2}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:43px;height:43px;border-radius:15px;background:linear-gradient(135deg,#235cff,#00c897);display:grid;place-items:center;color:white;font:700 22px "Space Grotesk";box-shadow:0 6px 16px #2764ff35}.brand h1{font:700 19px "Space Grotesk";margin:0}.brand small{color:var(--muted);font-size:12px}.topright{display:flex;gap:10px;align-items:center}.pill{background:#eaf8f4;color:#008b68;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:700}.avatar{width:38px;height:38px;border-radius:50%;background:#e9efff;display:grid;place-items:center;color:#2457c7;font-weight:700}
+main{padding:18px;display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;min-height:calc(100vh - 76px)}.left{display:flex;flex-direction:column;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 7px 28px #142b4508}.hero{background:linear-gradient(145deg,#102949,#174a8b 70%,#1e65c6);color:#fff;border:0;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:#47b9ff19;right:-85px;top:-80px}.kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#84caff}.hero h2{font:700 25px "Space Grotesk";line-height:1.2;margin:8px 0}.hero p{font-size:13px;color:#d2e4fb;line-height:1.6;margin:0}.fieldlabel{font-size:11px;font-weight:700;color:#60738b;margin:14px 0 6px;display:block}.field{display:flex;gap:8px}.input{width:100%;border:1px solid #dfe8f3;background:#f9fbfe;border-radius:13px;padding:13px;font:inherit;font-size:14px;outline:none}.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2764ff17}.btn{border:0;border-radius:13px;padding:12px 15px;font:700 13px "DM Sans";cursor:pointer}.btnblue{background:var(--blue);color:white;width:100%;margin-top:13px;box-shadow:0 6px 14px #2764ff25}.btnghost{background:#edf3ff;color:#2358bf;white-space:nowrap}.places{display:grid;grid-template-columns:1fr 1fr;gap:9px}.place{background:#f7faff;border:1px solid #e5edf6;border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:var(--ink);font:600 13px "DM Sans"}.place:hover{border-color:#8ab0ff;background:#f1f6ff}.place i{display:block;font-style:normal;font-size:20px;margin-bottom:5px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h3{font:700 15px "Space Grotesk";margin:0}.sectionhead small{font-size:11px;color:var(--muted)}.mapstage{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);min-height:650px;box-shadow:0 12px 35px #10294913;background:#dce9e1}#map{position:absolute;inset:0}.maptop{position:absolute;z-index:3;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none}.maptop>*{pointer-events:auto}.mapchip{background:#fff;border-radius:13px;padding:11px 14px;box-shadow:0 4px 16px #1029491c;font-size:12px;font-weight:700}.mapchip small{display:block;color:var(--muted);font-weight:500;margin-top:3px}.maptools{display:flex;gap:8px}.maptools button{background:white;border:1px solid #e1e8f1;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #10294915}.navpanel{position:absolute;z-index:4;right:15px;top:15px;width:330px;max-height:calc(100% - 30px);overflow:auto;background:#fff;border-radius:21px;box-shadow:0 12px 38px #10294928;padding:17px}.routehead{display:flex;align-items:flex-start;justify-content:space-between}.routehead h3{font:700 18px "Space Grotesk";margin:0}.routehead p{font-size:12px;color:var(--muted);margin:5px 0 0}.routebadge{background:#e8f8f3;color:#008b68;font-weight:800;font-size:11px;padding:7px 9px;border-radius:9px}.stats{display:flex;gap:9px;margin:15px 0}.stat{background:#f5f8fc;border-radius:13px;padding:12px;flex:1}.stat strong{display:block;font:700 17px "Space Grotesk"}.stat span{font-size:11px;color:var(--muted)}.visual{height:145px;border-radius:16px;background:linear-gradient(135deg,#b9d5c8,#e6f1e9);position:relative;overflow:hidden;margin:12px 0}.visual img{width:100%;height:100%;object-fit:cover}.visual .caption{position:absolute;left:10px;bottom:10px;background:#102949dd;color:white;border-radius:9px;padding:8px 10px;font-size:11px}.routeSteps{border-top:1px solid var(--line);padding-top:8px}.step{display:flex;gap:11px;padding:12px 2px;border-bottom:1px solid #edf1f6}.stepIcon{width:34px;height:34px;background:#edf4ff;border-radius:12px;display:grid;place-items:center;flex-shrink:0}.step b{font-size:13px;display:block;margin:2px 0 4px}.step p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}.footnote{font-size:10px;color:#8090a4;line-height:1.5;margin-top:12px}.status{padding:10px;background:#f2f7ff;border-radius:11px;color:#2856a2;font-size:11px;line-height:1.5;margin-top:12px}.hidden{display:none}.maplibregl-ctrl-group button{width:32px;height:32px}.maplibregl-popup-content{font-family:"DM Sans";border-radius:12px}
+@media(max-width:950px){main{grid-template-columns:1fr}.mapstage{min-height:750px}.navpanel{width:min(330px,calc(100% - 30px));top:auto;bottom:15px}.maptop{right:15px}.topright .pill{display:none}}
+@media(max-width:500px){header{padding:0 14px}.brand h1{font-size:16px}main{padding:10px;gap:10px}.mapstage{min-height:760px}.navpanel{width:calc(100% - 30px);max-height:55%}.mapchip{padding:9px 10px}.mapchip small{display:none}}
+</style></head><body>
+<header><div class="brand"><div class="brandmark">N</div><div><h1>Nexora · UDSM Navigator</h1><small>Campus discovery, made effortless</small></div></div><div class="topright"><div class="pill">● CAMPUS DEMO</div><div class="avatar">N</div></div></header>
+<main><aside class="left">
+<div class="card hero"><div class="kicker">SMART CAMPUS WAYFINDING</div><h2>Find your place.<br>Find your way.</h2><p>Search a campus destination and explore a route preview. Our vision: landmark-by-landmark guidance all the way to the room.</p></div>
+<div class="card"><div class="sectionhead"><h3>Plan your journey</h3><small>Route finder</small></div>
+<label class="fieldlabel">STARTING POINT</label><div class="field"><input id="origin" class="input" placeholder="Use your location or set a start"><button id="gps" class="btn btnghost">◎ GPS</button></div>
+<label class="fieldlabel">DESTINATION</label><input id="dest" class="input" placeholder="Building, room, office or service"><button class="btn btnblue" id="find">Explore route　→</button><div id="status" class="status">Illustrative prototype: campus points and route are not surveyed or official. Use landmarks and routing only as a concept.</div></div>
+<div class="card"><div class="sectionhead"><h3>Explore places</h3><small>Quick search</small></div><div class="places">
+<button class="place" data-place="Library"><i>📚</i>Library</button><button class="place" data-place="COET"><i>🏛️</i>COET</button><button class="place" data-place="Student Centre"><i>🎓</i>Student Centre</button><button class="place" data-place="Nkrumah Hall"><i>🏡</i>Nkrumah Hall</button><button class="place" data-place="Cafeteria"><i>☕</i>Cafeteria</button><button class="place" data-place="Clinic"><i>🩺</i>Clinic</button></div></div>
+<div class="card"><div class="sectionhead"><h3>Coming into focus</h3><small>V2 roadmap</small></div><p style="font-size:13px;line-height:1.7;color:#64748b;margin:0">Verified campus photos · 3D building outlines · floor and room maps · QR checkpoints · accessibility routes · voice directions.</p></div>
+</aside><section class="mapstage"><div id="map"></div><div class="maptop"><div class="mapchip">🧭 Live map canvas<small>Zoom · tilt · rotate · explore</small></div><div class="maptools"><button id="tilt">3D / tilt</button><button id="reset">◎ Reset</button></div></div>
+<div class="navpanel"><div class="routehead"><div><h3 id="routeTitle">Your route preview</h3><p id="routeSub">Choose a destination to begin</p></div><div class="routebadge">VISUAL</div></div><div class="stats"><div class="stat"><strong id="distance">—</strong><span>Distance</span></div><div class="stat"><strong id="duration">—</strong><span>Walk estimate</span></div></div>
+<div class="visual"><img id="landmarkImage" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80" alt="Illustrative green campus pathway" onerror="this.style.display='none'"><div class="caption" id="visualCaption">Landmark imagery · illustrative</div></div>
+<div class="routeSteps" id="steps"><div class="step"><div class="stepIcon">🔎</div><div><b>Search a destination</b><p>Preview how landmark-based guidance could be displayed.</p></div></div></div><div id="arrival" class="status hidden"></div><div class="footnote">This prototype uses public map tiles and demo locations. Landmark images are illustrative, not verified UDSM photos. Real room-level routing requires verified campus survey data.</div>
+</div></section></main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><script>
+const center=[39.2395,-6.7735];const demoPlaces={"Library":[39.2397,-6.7742],"COET":[39.2411,-6.7761],"Student Centre":[39.2384,-6.7727],"Nkrumah Hall":[39.2405,-6.7714],"Cafeteria":[39.2402,-6.7730],"Clinic":[39.2379,-6.7720]};
+const map=new maplibregl.Map({container:'map',style:'https://demotiles.maplibre.org/style.json',center,zoom:16,pitch:35,bearing:-20,antialias:true});map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-left');map.addControl(new maplibregl.ScaleControl(),'bottom-left');
+let userCoord=null,startMarker=null,endMarker=null,routeSourceAdded=false;
+map.on('load',()=>{map.resize()});
+const status=document.getElementById('status');function stat(s){status.textContent=s}
+function marker(coord,color='#2563eb'){return new maplibregl.Marker({color}).setLngLat(coord).addTo(map)}
+document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{document.getElementById('dest').value=b.dataset.place;findRoute()});
+document.getElementById('gps').onclick=()=>{if(!navigator.geolocation){stat("GPS unavailable in this browser.");return}stat("Requesting precise location…");navigator.geolocation.getCurrentPosition(p=>{userCoord=[p.coords.longitude,p.coords.latitude];document.getElementById('origin').value="My current GPS position";if(startMarker)startMarker.remove();startMarker=marker(userCoord,'#00a878');map.flyTo({center:userCoord,zoom:17,pitch:55});stat("GPS location acquired. Choose a destination.");},e=>stat("Location permission or GPS unavailable. Allow location in browser settings and retry."),{enableHighAccuracy:true,timeout:15000})};
+document.getElementById('tilt').onclick=()=>map.easeTo({pitch:map.getPitch()===0?60:0,duration:700});
+document.getElementById('reset').onclick=()=>map.flyTo({center,zoom:16,pitch:35,bearing:-20});
+async function findRoute(){let query=document.getElementById('dest').value.trim().toLowerCase();let name=Object.keys(demoPlaces).find(k=>k.toLowerCase()===query)||Object.keys(demoPlaces).find(k=>query&&k.toLowerCase().includes(query));if(!name){stat("Try a demo place: Library, COET, Student Centre, Nkrumah Hall, Cafeteria or Clinic.");return}
+let end=demoPlaces[name],start=userCoord||center;if(!userCoord)stat("Demo origin near campus centre. Use GPS to set your actual origin.");if(startMarker)startMarker.remove();if(endMarker)endMarker.remove();startMarker=marker(start,'#00a878');endMarker=marker(end,'#2563eb');map.flyTo({center:end,zoom:17,pitch:50});
+document.getElementById('routeTitle').textContent=name;document.getElementById('routeSub').textContent="Route preview · demo location";document.getElementById('visualCaption').textContent="Visual landmark preview · photos not verified";document.getElementById('steps').innerHTML='<div class="step"><div class="stepIcon">📍</div><div><b>Start from your position</b><p>Confirm your GPS position before relying on any directions.</p></div></div><div class="step"><div class="stepIcon">🧭</div><div><b>Follow the route preview</b><p>Route geometry and turns need verified pedestrian map data for this campus.</p></div></div><div class="step"><div class="stepIcon">🏢</div><div><b>Approach destination</b><p>Ground-level photo checkpoints and indoor room directions are planned features.</p></div></div>';document.getElementById('arrival').classList.remove('hidden');document.getElementById('arrival').textContent="Destination marker shown. This demo does not yet compute a verified walking route.";document.getElementById('distance').textContent="Preview";document.getElementById('duration').textContent="—";stat("Destination marker displayed. Route, imagery and room locations are not verified campus data.");}
+document.getElementById('find').onclick=findRoute;document.getElementById('dest').addEventListener('keydown',e=>{if(e.key==='Enter')findRoute()});
+</script></body></html>
