@@ -1,20 +1,18 @@
-# UDSM Campus Navigator V20 (Integrated)
+# UDSM Campus Navigator V21 — Indoor Rooms & Floors
 
-V20 integrates V18-style map/route/directory/data fetch with the existing V19 live visual checkpoint tracker.
+V21 builds on the V20 integrated navigator with indoor directory search for room records and floor records, room/building/floor filters, room detail display and an outdoor route handoff to the associated building.
 
-## Install
-1. Replace repository `index.html` with this `index.html` and commit.
-2. Ensure repository also contains `v19-live-tracking.js` (already committed in your repo according to the review).
-3. Supabase project uses the publishable key in this HTML. Never use the secret/service-role key in client code.
-4. Refresh GitHub Pages after commit.
+## Files to install
+- Replace repository `index.html` with this package's `index.html`.
+- Keep `v19-live-tracking.js` in the same repository root. V21 continues using it.
 
-## Data assumptions
-- `campus_places` and `campus_checkpoints` are read via Supabase REST `select=*`.
-- Checkpoint records need coordinate aliases recognized by V19 tracker (`latitude/lat`, `longitude/lng`), plus ID, ordering and display fields as supported.
-- Destination-linked checkpoint rows are selected using `place_id`, `campus_place_id`, or `destination_id` matching destination place `id`. Adjust if your schema uses different relation columns.
-- Image URLs or public Storage paths supported. Private storage paths will not resolve as public URLs.
-- The OSRM route is a preview, not a surveyed campus path. Coordinates, data, GPS and route safety must be validated onsite.
-- The tracker panel initializes after the route and uses V19 proximity threshold (35m) and accuracy guard (60m).
+## Tables and assumptions
+- `campus_places` and `campus_checkpoints` are required for core outdoor map and V19 tracker.
+- `campus_floors` and `campus_rooms` are optional for indoor directory. V21 attempts to load them separately; errors are tolerated.
+- Rooms are displayed using flexible aliases (room_name/name/room_number/room_code/code/title). Building and floor labels use building_name/building/place_name and floor_name/floor_number/level/floor/name.
+- Outdoor handoff looks for room foreign keys building_id/place_id/campus_place_id or building label matching a campus place name. Adapt those aliases to the actual schema if necessary.
+- Indoor room/floor navigation is directory guidance and building handoff, not full indoor GPS positioning. Floor-plan images can be shown if a recognized URL/path field exists.
+- If the table relationships/columns differ, mapping will need adjustment. Validate room locations, floor plans, and directions onsite.
 
-## Notes
-The package does not include the V19 tracking file itself; retain the previously committed `v19-live-tracking.js` in the same root directory. This integration has not been live-tested against your Supabase schema or campus GPS.
+## Install from Android
+Extract ZIP, replace the GitHub `index.html`, commit to `main`, and ensure `v19-live-tracking.js` is still at repository root.
