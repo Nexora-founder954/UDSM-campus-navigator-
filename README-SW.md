@@ -1,18 +1,21 @@
-# UDSM Campus Navigator V21 — Indoor Rooms & Floors
+# UDSM Campus Navigator V21.1 — Bug Fix Edition
 
-V21 builds on the V20 integrated navigator with indoor directory search for room records and floor records, room/building/floor filters, room detail display and an outdoor route handoff to the associated building.
+V21.1 repairs the checkpoint matching ReferenceError (`p is not defined`) by passing the resolved destination-place record into the visual guidance function.
 
-## Files to install
-- Replace repository `index.html` with this package's `index.html`.
-- Keep `v19-live-tracking.js` in the same repository root. V21 continues using it.
+## Install
+1. Replace the repository's `index.html` with this package's `index.html` and commit.
+2. Keep `v19-live-tracking.js` in the repository root.
+3. Reload GitHub Pages.
 
-## Tables and assumptions
-- `campus_places` and `campus_checkpoints` are required for core outdoor map and V19 tracker.
-- `campus_floors` and `campus_rooms` are optional for indoor directory. V21 attempts to load them separately; errors are tolerated.
-- Rooms are displayed using flexible aliases (room_name/name/room_number/room_code/code/title). Building and floor labels use building_name/building/place_name and floor_name/floor_number/level/floor/name.
-- Outdoor handoff looks for room foreign keys building_id/place_id/campus_place_id or building label matching a campus place name. Adapt those aliases to the actual schema if necessary.
-- Indoor room/floor navigation is directory guidance and building handoff, not full indoor GPS positioning. Floor-plan images can be shown if a recognized URL/path field exists.
-- If the table relationships/columns differ, mapping will need adjustment. Validate room locations, floor plans, and directions onsite.
+## Fixes
+- Fixed checkpoint matching scope: the resolved destination place is passed explicitly into renderGuidance.
+- Clear route markers, previous route layer/source and old tracker checkpoints before planning a new route.
+- Stops and resets V19 progress when a new destination route is planned.
+- Retains flexible Supabase fetching for places/checkpoints and optional rooms/floors tables.
 
-## Install from Android
-Extract ZIP, replace the GitHub `index.html`, commit to `main`, and ensure `v19-live-tracking.js` is still at repository root.
+## Important validation
+- This package has not been live-tested against the Supabase schema or campus GPS.
+- Checkpoint records need recognized latitude/longitude aliases and matching place_id/campus_place_id/destination_id relation to the place record's id.
+- Outdoor route preview is not a surveyed or official path. Confirm routes onsite.
+- Indoor room search remains a directory and building handoff, not indoor GPS positioning.
+- Never put a Supabase secret/service-role key in browser code. This package uses the publishable key.
