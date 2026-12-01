@@ -16,7 +16,7 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 /* CONFIGURE YOUR SUPABASE PROJECT HERE. Use publishable/anon key only, never service-role. */
-const CONFIG={url:"https://jmnwczbunshyaahjrpnw.supabase.co",key:"PASTE_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE",bucket:"campus-images"};
+const CONFIG={url:"https://jmnwczbunshyaahjrpnw.supabase.co",key:"sb_publishable_MiI_5pGTTmifniG_AgFpAw_xkwvYcnf",bucket:"campus-images"};
 const $=id=>document.getElementById(id);const CAMPUS=[39.2392,-6.7731];let map,userPos=null,destPos=null,routeLine=null,routeMarkers=[],places=[],checkpoints=[];
 const style={version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:"© OpenStreetMap"}},layers:[{id:"osm",type:"raster",source:"osm"}]};
 map=new maplibregl.Map({container:"map",style,center:CAMPUS,zoom:15.8});map.addControl(new maplibregl.NavigationControl({visualizePitch:true}));
