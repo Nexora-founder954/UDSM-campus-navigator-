@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071a2e"><title>UDSM Navigator V20</title>
+<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071a2e"><title>UDSM Navigator V21 · Indoor</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071426;color:#eaf5ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{padding:15px 18px;background:#0a2037;border-bottom:1px solid #203b55;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:8}.brand{font-size:20px;font-weight:900}.brand span{color:#56e3bb}.tag{font-size:11px;color:#8eabc5}main{display:grid;grid-template-columns:minmax(310px,440px) 1fr;gap:14px;padding:14px}.panel{display:flex;flex-direction:column;gap:12px}.card{background:#102a45;border:1px solid #1c3b58;border-radius:20px;padding:16px}.hero{background:linear-gradient(135deg,#143b60,#145b65,#14715f)}.eyebrow{font-size:10px;letter-spacing:2px;color:#72efc7;font-weight:800}h1{font-size:26px;margin:8px 0}h2,h3{margin-top:0}.hero p,.note,.msg{font-size:13px;line-height:1.6;color:#abc7dc}.label{font-size:11px;color:#93b2cb;font-weight:800;margin:12px 0 6px}.input{width:100%;padding:12px;border-radius:12px;border:1px solid #31516e;background:#081f35;color:white;font:inherit}.line{display:flex;gap:8px}.line>*{flex:1}.btn{border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}.primary{background:#5be5bd;color:#06283b;width:100%;margin-top:8px}.secondary{background:#193b59;color:#e2f2ff}.mapbox{height:calc(100vh - 100px);min-height:500px;position:sticky;top:80px;border:1px solid #1e3d58;border-radius:20px;overflow:hidden}#map{position:absolute;inset:0}.maptop,.mapcontrols{position:absolute;z-index:3;background:#0e2b46eF;border:1px solid #315571;border-radius:12px;padding:10px}.maptop{top:12px;left:12px}.mapcontrols{right:12px;top:12px;display:flex;gap:6px}.mapcontrols button{background:#173a57;color:white;border:1px solid #345874;padding:9px;border-radius:10px}.chip{display:inline-block;padding:7px 10px;margin:3px;border-radius:10px;background:#173d58;border:1px solid #345673;font-size:11px}.visual{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #23445f}.visual img{width:100px;height:90px;object-fit:cover;border-radius:12px}.visual p{font-size:12px;color:#a9c4da}.foot{font-size:11px;color:#7f9db8;line-height:1.5}@media(max-width:850px){main{grid-template-columns:1fr;padding:8px}.mapbox{position:relative;top:auto;height:58vh;min-height:420px}.panel{order:2}.mapbox{order:1}}
 </style></head><body>
-<header><div><div class="brand">UDSM <span>NAVIGATOR</span></div><div class="tag">V20 · INTEGRATED LIVE VISUAL ENGINE</div></div><div id="status" class="tag">ENGINE READY</div></header>
+<header><div><div class="brand">UDSM <span>NAVIGATOR</span></div><div class="tag">V21 · INDOOR + LIVE VISUAL ENGINE</div></div><div id="status" class="tag">ENGINE READY</div></header>
 <main><section class="panel">
 <div class="card hero"><div class="eyebrow">MLIMANI CAMPUS · WAYFINDING</div><h1>Find it. See it.<br>Walk with guidance.</h1><p>GPS, route preview, campus places na live visual checkpoint tracker. Tafadhali hakiki njia onsite.</p></div>
 <div class="card"><div class="label">START LOCATION</div><div class="line"><input id="origin" class="input" placeholder="GPS location / origin"><button id="gps" class="btn secondary">⌖ GPS</button></div><div class="label">DESTINATION</div><input id="dest" class="input" placeholder="Jengo, office, landmark..."><button id="route" class="btn primary">Panga njia →</button><p id="msg" class="msg">Tumia GPS au tafuta destination.</p></div>
 <div class="card"><h3>Live checkpoint tracking</h3><div id="v19-panel" class="msg">Panga route ili tracker ipokee checkpoints za destination hiyo.</div></div>
 <div class="card"><h3>Visual guidance</h3><div id="activeVisual" class="msg">Picha na maelekezo yataonekana hapa route ikipangwa.</div><div id="steps"></div></div>
-<div class="card"><h3>Nearby facilities</h3><div id="nearby"><span class="chip">Coordinates zinahitajika</span></div><p class="foot">Nearby places ni records zilizo na coordinates.</p></div>
+<div class="card"><h3>🏢 Indoor rooms & floors</h3><p class="msg">Tafuta room, office, lecture hall au floor. Route ya outdoor inaelekezwa kwenye building iliyohusishwa ikiwa coordinates zinapatikana.</p><input id="roomQuery" class="input" placeholder="Room code, office, lecture hall..."><div class="line"><select id="buildingFilter" class="input"><option value="">Buildings zote</option></select><select id="floorFilter" class="input"><option value="">Floors zote</option></select></div><div id="roomResults" class="msg">Indoor directory inaload...</div><div id="roomDetail" class="msg"></div></div><div class="card"><h3>Nearby facilities</h3><div id="nearby"><span class="chip">Coordinates zinahitajika</span></div><p class="foot">Nearby places ni records zilizo na coordinates.</p></div>
 <div class="card"><h3>Destination directory</h3><div id="results" class="msg">Loading places...</div></div>
 <div class="card"><h3>Data status</h3><p id="dataStatus" class="foot">Connecting...</p><p class="foot">V20 route preview hutumia routing provider. Checkpoint progress hutegemea coordinates na data sahihi za campus. Hii si indoor navigation wala njia rasmi zilizothibitishwa.</p></div>
 </section><section class="mapbox"><div id="map"></div><div class="maptop">🧭 Map · GPS · route</div><div class="mapcontrols"><button id="sat">Satellite</button><button id="tilt">3D</button></div></section></main>
@@ -18,7 +18,7 @@
 <script src="v19-live-tracking.js"></script>
 <script>
 const CONFIG={url:"https://jmnwczbunshyaahjrpnw.supabase.co",key:"sb_publishable_MiI_5pGTTmifniG_AgFpAw_xkwvYcnf",bucket:"campus-images"};
-const $=id=>document.getElementById(id),CAMPUS=[39.2392,-6.7731];let map,userPos=null,destPos=null,places=[],checkpoints=[],routeMarkers=[];
+const $=id=>document.getElementById(id),CAMPUS=[39.2392,-6.7731];let map,userPos=null,destPos=null,places=[],checkpoints=[],floors=[],rooms=[],routeMarkers=[],selectedRoom=null;
 const style={version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:"© OpenStreetMap"}},layers:[{id:"osm",type:"raster",source:"osm"}]};
 map=new maplibregl.Map({container:"map",style,center:CAMPUS,zoom:15.8});map.addControl(new maplibregl.NavigationControl({visualizePitch:true}));
 window.v20Tracker=new UDSMV19Tracker({container:"#v19-panel",radiusMeters:35,accuracyLimit:60,autoAdvance:true});
@@ -28,7 +28,42 @@ function field(o,keys){return keys.map(k=>o?.[k]).find(v=>v!==null&&v!==undefine
 function coords(p){let lon=field(p,["longitude","lng","lon","x"]),lat=field(p,["latitude","lat","y"]);return lon!=null&&lat!=null?[+lon,+lat]:null}
 async function sb(table){let r=await fetch(CONFIG.url+"/rest/v1/"+table+"?select=*",{headers:{apikey:CONFIG.key,Authorization:"Bearer "+CONFIG.key}});if(!r.ok)throw Error(table+" HTTP "+r.status+" (kagua RLS/schema)");return r.json()}
 function imageUrl(path){if(!path)return"";if(/^https?:\/\//i.test(path))return path;return CONFIG.url+"/storage/v1/object/public/"+CONFIG.bucket+"/"+path.replace(/^\/+/,"")}
-async function loadData(){try{[places,checkpoints]=await Promise.all([sb("campus_places"),sb("campus_checkpoints")]);$("status").textContent="DATA CONNECTED";$("dataStatus").textContent="Supabase loaded: "+places.length+" places · "+checkpoints.length+" checkpoints";renderDirectory();}catch(e){$("status").textContent="DATA / RLS";$("dataStatus").textContent="Connection: "+e.message+" · map bado inaweza kuonyesha tiles."}}
+async function loadData(){try{[places,checkpoints]=await Promise.all([sb("campus_places"),sb("campus_checkpoints")]);try{floors=await sb("campus_floors")}catch(e){floors=[]}try{rooms=await sb("campus_rooms")}catch(e){rooms=[]}$("status").textContent="DATA CONNECTED";$("dataStatus").textContent="Supabase loaded: "+places.length+" places · "+checkpoints.length+" checkpoints · "+floors.length+" floors · "+rooms.length+" rooms";renderDirectory();renderIndoor();}catch(e){$("status").textContent="DATA / RLS";$("dataStatus").textContent="Connection: "+e.message+" · map bado inaweza kuonyesha tiles."}}
+
+function roomName(r){return field(r,["room_name","name","room_number","room_code","code","title"])||"Room"}
+function buildingName(r){return field(r,["building_name","building","place_name"])||""}
+function floorName(r){return field(r,["floor_name","floor_number","level","floor","name"])||"Floor"}
+function roomParent(r){return field(r,["building_id","place_id","campus_place_id","floor_id"])}
+function renderIndoor(){
+ const bsel=$("buildingFilter"), fsel=$("floorFilter");
+ if(!bsel||!fsel)return;
+ const bvals=[...new Set(rooms.map(buildingName).filter(Boolean))].sort();
+ bsel.innerHTML='<option value="">Buildings zote</option>'+bvals.map(v=>'<option>'+esc(v)+'</option>').join("");
+ const fvals=[...new Set(rooms.map(floorName).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+ fsel.innerHTML='<option value="">Floors zote</option>'+fvals.map(v=>'<option>'+esc(v)+'</option>').join("");
+ renderRoomList();
+}
+function esc(s){return String(s??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]))}
+function renderRoomList(){
+ const q=($("roomQuery").value||"").trim().toLowerCase(), b=$("buildingFilter").value, f=$("floorFilter").value;
+ let list=rooms.filter(r=>(!q||[roomName(r),buildingName(r),floorName(r),field(r,["description","details","room_type","type"])].join(" ").toLowerCase().includes(q))&&(!b||buildingName(r)===b)&&(!f||floorName(r)===f)).slice(0,60);
+ $("roomResults").innerHTML=list.length?list.map((r,i)=>'<button class="btn secondary" style="display:block;width:100%;text-align:left;margin:5px 0" data-room="'+i+'">🏢 '+esc(roomName(r))+' · '+esc(buildingName(r))+' · '+esc(floorName(r))+'</button>').join(""):'Hakuna room inayolingana na search/filter.';
+ [...$("roomResults").querySelectorAll("[data-room]")].forEach((btn,i)=>btn.onclick=()=>selectRoom(list[i]));
+}
+function selectRoom(r){
+ selectedRoom=r;
+ const building=buildingName(r), fl=floorName(r), nm=roomName(r), detail=field(r,["description","details","instructions","notes"])||"Maelezo ya room hayajaongezwa.";
+ const image=field(r,["floor_plan_url","floorplan_url","image_url","photo_url","image_path"]);
+ $("roomDetail").innerHTML='<div class="checkpoint"><b>'+esc(nm)+'</b><p>'+esc(building)+' · '+esc(fl)+'</p><p>'+esc(detail)+'</p>'+(image?'<img style="width:100%;max-height:220px;object-fit:contain;border-radius:12px" src="'+esc(imageUrl(image))+'" alt="Floor/room plan">':'')+'<button class="btn primary" id="roomRoute">Navigate to building →</button></div>';
+ $("roomRoute").onclick=()=>{
+  let linked=places.find(p=>String(p.id)===String(field(r,["building_id","place_id","campus_place_id"])))||places.find(p=>(field(p,["name","title"])||"").toLowerCase()===building.toLowerCase());
+  if(linked){$("dest").value=field(linked,["name","title","place_name"])||building;plan();}
+  else if(building){$("dest").value=building;plan();}
+  else status("Room imechaguliwa lakini building link/name haijapatikana.");
+ };
+}
+$("roomQuery")?.addEventListener("input",renderRoomList);$("buildingFilter")?.addEventListener("change",renderRoomList);$("floorFilter")?.addEventListener("change",renderRoomList);
+
 function renderDirectory(){let box=$("results");box.innerHTML="";places.slice(0,100).forEach(p=>{let b=document.createElement("button");b.className="btn secondary";b.style.cssText="display:block;width:100%;text-align:left;margin:5px 0";b.textContent="📍 "+(field(p,["name","title","place_name"])||"Place");b.onclick=()=>{$("dest").value=b.textContent.replace(/^📍 /,"");plan()};box.append(b)})}
 function hav(a,b){let R=6371000,rad=x=>x*Math.PI/180,dl=rad(b[1]-a[1]),dn=rad(b[0]-a[0]),q=Math.sin(dl/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
 function nearbyAt(c){let f=places.map(p=>({p,c:coords(p)})).filter(x=>x.c).map(x=>({...x,d:hav(c,x.c)})).sort((a,b)=>a.d-b.d).filter(x=>x.d<600).slice(0,8);$("nearby").innerHTML=f.length?f.map(x=>'<span class="chip">'+(field(x.p,["name","title"])||"Place")+" · "+Math.round(x.d)+"m</span>").join(""):'<span class="chip">Hakuna nearby coordinates.</span>'}
