@@ -1,24 +1,7 @@
-# UDSM Campus Navigator V19 — Live Visual Checkpoint Tracker
+# UDSM Campus Navigator V18 (Supabase configured)
 
-This is an independent, dependency-free GPS checkpoint tracking module to integrate into V18/V19 navigator.
+Supabase project URL and publishable key are configured in index.html. The REST API is accessed by the page using `/rest/v1/` appended to the project base URL.
 
-## Files
-- `v19-live-tracking.js`: tracking module
-- `demo.html`: sample interface (sample coordinates are deliberately fictional placeholders)
-- `integration-guide-sw.md`: Swahili integration and Supabase field mapping
+**Usalama:** publishable key pekee ndiyo imewekwa. Usitumie `sb_secret`/secret key ndani ya HTML au browser. Kwa kuwa secret key iliwekwa kwenye chat, fikiria ku-rotate/revoke hiyo key kwenye Supabase Settings ikiwa ilikuwa key halisi na unahofia exposure.
 
-## Features
-- Browser GPS watch (start/stop)
-- GPS accuracy gating (default maximum 60 m)
-- Haversine distance calculation
-- Proximity auto-advance (default radius 35 m), manually mark checkpoint complete
-- Display next checkpoint's image, title and instructions
-- Progress counter/list
-- Missing/invalid coordinate filtering and image fallback
-- No external JS dependencies
-
-## Important
-- Checkpoints must be field-surveyed; no campus coordinates are included as verified.
-- HTTPS required for browser geolocation (GitHub Pages is HTTPS).
-- Indoor GPS may be unreliable. Indoor checkpointing needs surveyed data, QR/marker, or alternative.
-- Module does not connect to Supabase directly. Fetch records through your existing Supabase client/REST code, then call `tracker.setCheckpoints(rows)`.
+Upload `index.html` to the repository root to replace the old V18 entry page. Ensure Supabase RLS policies permit the intended reads for `campus_places` and `campus_checkpoints`. This package is configured but not live-tested against the database.
