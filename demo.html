@@ -1,0 +1,10 @@
+<!doctype html><html lang="sw"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UDSM V19 tracker demo</title>
+<style>body{font:16px system-ui;background:#f2f5f8;color:#182a42;max-width:700px;margin:auto;padding:16px}main{background:white;padding:20px;border-radius:18px}button{cursor:pointer}</style>
+<main><h1>UDSM V19 — Tracker Demo</h1><p>Demo ya UI tu: checkpoints hapa ni placeholders za majaribio, si maeneo halisi ya UDSM.</p><div id="v19-panel"></div></main>
+<script src="v19-live-tracking.js"></script><script>
+const tracker=new UDSMV19Tracker({container:"#v19-panel",radiusMeters:35});
+tracker.setCheckpoints([
+{id:"sample-1",name:"Sample checkpoint 1",latitude:-6.0,longitude:39.0,sequence:1,instructions:"Placeholder: replace with surveyed directions.",image_url:""},
+{id:"sample-2",name:"Sample checkpoint 2",latitude:-6.001,longitude:39.001,sequence:2,instructions:"Placeholder: replace with verified photo and notes.",image_url:""}
+]);
+</script></html>
